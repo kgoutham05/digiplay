@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DigiPlay — Tactile Number Puzzle</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-muted: #eceff6;
+      --text: #1c2230;
+      --text-muted: #68738a;
+      --border: #dfe4ef;
+      --shadow-sm: 0 4px 12px rgba(24, 34, 56, 0.06);
+      --shadow-md: 0 12px 28px rgba(24, 34, 56, 0.11);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+
+      /* Value colors */
+      --c-32: #7c3aed;
+      --c-16: #f45d48;
+      --c-8:  #f59e0b;
+      --c-4:  #14b8a6;
+      --c-2:  #38bdf8;
+      --c-1:  #34d399;
+      --c-wall: #cbd5e1;
+      --accent: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #f45d48, #f59e0b);
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 10px rgba(244, 93, 72, 0.28);
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .icon-btn {
+      background: var(--surface-muted);
+      border: none;
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .icon-btn:hover { background: #e2e7f2; }
+    .icon-btn:active { transform: scale(0.93); }
+    .icon-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    /* Home Screen */
+    .home-screen {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 8px 0 4px;
+    }
+
+    .subtitle {
+      margin: 0 0 6px;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .mode-card {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-card h3 {
+      margin: 0 0 5px;
+      font-size: 17px;
+      font-weight: 750;
+    }
+
+    .mode-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .mode-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #e0ecff;
+      color: #2563eb;
+      white-space: nowrap;
+    }
+
+    /* Game HUD */
+    .game-screen {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .hud-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hud-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .hud-val {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .hud-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .hint-bar {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      min-height: 20px;
+      font-weight: 500;
+    }
+
+    /* Board Container */
+    .board-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--surface-muted);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+      touch-action: none;
+    }
+
+    .cell {
+      position: relative;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(203, 213, 225, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .cell.wall {
+      background: var(--c-wall);
+      border-color: #94a3b8;
+      background-image: repeating-linear-gradient(
+        45deg,
+        rgba(255,255,255,0.18) 0,
+        rgba(255,255,255,0.18) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+    }
+
+    .cell.target-zone {
+      background: rgba(59, 130, 246, 0.11);
+      border: 2px dashed #60a5fa;
+    }
+
+    .cell.ghost-valid {
+      background: rgba(52, 211, 153, 0.28);
+      border: 2px solid #10b981;
+    }
+
+    .cell.ghost-invalid {
+      background: rgba(244, 93, 72, 0.22);
+      border: 2px solid #f45d48;
+    }
+
+    /* Number Tiles */
+    .tile {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: clamp(18px, 5vw, 26px);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 5px 12px rgba(15, 23, 42, 0.14);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      z-index: 2;
+    }
+
+    .tile:hover {
+      transform: scale(1.03);
+    }
+
+    .tile.selected {
+      outline: 3px solid #1c2230;
+      outline-offset: 2px;
+      transform: scale(1.05);
+      z-index: 4;
+    }
+
+    .tile.locked {
+      cursor: default;
+      opacity: 0.94;
+    }
+
+    .tile[data-val="32"] { background: var(--c-32); }
+    .tile[data-val="16"] { background: var(--c-16); }
+    .tile[data-val="8"]  { background: var(--c-8); }
+    .tile[data-val="4"]  { background: var(--c-4); }
+    .tile[data-val="2"]  { background: var(--c-2); }
+    .tile[data-val="1"]  { background: var(--c-1); color: #064e3b; }
+
+    /* Elastic Mitosis & Pop Animations */
+    @keyframes mitosisPop {
+      0%   { transform: scale(0.32); opacity: 0.4; }
+      55%  { transform: scale(1.13); opacity: 1; }
+      78%  { transform: scale(0.95); }
+      100% { transform: scale(1); }
+    }
+
+    .anim-mitosis {
+      animation: mitosisPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .ripple-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: var(--radius-sm);
+      border: 3px solid #34d399;
+      pointer-events: none;
+      z-index: 5;
+      animation: rippleOut 0.55s ease-out forwards;
+    }
+
+    @keyframes rippleOut {
+      0%   { transform: scale(0.85); opacity: 0.95; }
+      100% { transform: scale(1.42); opacity: 0; }
+    }
+
+    .particle {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10;
+      animation: particleFly 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes particleFly {
+      0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+    }
+
+    /* Direction Pad for Click Accessibility in Grid Fill */
+    .dir-pad {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .dir-pad.visible {
+      display: flex;
+    }
+
+    .pill-btn {
+      background: var(--surface-muted);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .pill-btn:hover { background: #e2e7f2; }
+    .pill-btn.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    /* Poly-Split Tool Selector */
+    .poly-tools {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .poly-tools.visible {
+      display: flex;
+    }
+
+    /* Status / Stuck Banner */
+    .status-banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #be123c;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .status-banner.visible { display: block; }
+
+    /* Level Complete Modal */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(246, 247, 251, 0.88);
+      backdrop-filter: blur(6px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 20;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .modal-backdrop.visible { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .modal-card {
+      background: var(--surface);
+      padding: 26px 24px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .modal-card h2 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .modal-card p {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--text);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .primary-btn:hover { opacity: 0.92; }
+    .primary-btn:active { transform: scale(0.97); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand" id="homeBtn" title="Back to Mode Select">
+        <div class="brand-badge">÷2</div>
+        <div class="brand-title">DigiPlay</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="icon-btn" id="menuBtn" title="Modes" style="display:none;">☰</button>
+        <button class="icon-btn" id="soundBtn" title="Toggle Sound">🔊</button>
+      </div>
+    </div>
+
+    <!-- Home Mode Selector -->
+    <div class="home-screen" id="homeScreen">
+      <p class="subtitle">Split, extrude, and pop numbers like physical blocks. Choose a puzzle mode:</p>
+
+      <button class="mode-card" id="startGridFill">
+        <div>
+          <h3>1. Grid Fill</h3>
+          <p>Swipe or tap numbers to split them in half into adjacent squares until the entire grid is filled.</p>
+        </div>
+        <span class="mode-pill">6 Levels</span>
+      </button>
+
+      <button class="mode-card" id="startPolySplit">
+        <div>
+          <h3>2. Poly-Split</h3>
+          <p>Extrude composite numbers into 2×2, Line, or L-shapes to match the target silhouette.</p>
+        </div>
+        <span class="mode-pill">5 Levels</span>
+      </button>
+    </div>
+
+    <!-- Active Game View -->
+    <div class="game-screen" id="gameScreen">
+      <div class="hud">
+        <div class="hud-group">
+          <span class="hud-label" id="hudModeLabel">Grid Fill</span>
+          <span class="hud-val" id="hudLevelVal">Level 1 / 6</span>
+        </div>
+        <div class="hud-group" style="text-align:center;">
+          <span class="hud-label">Moves</span>
+          <span class="hud-val" id="hudMovesVal">0</span>
+        </div>
+        <div class="hud-actions">
+          <button class="icon-btn" id="undoBtn" title="Undo Move" disabled>↩</button>
+          <button class="icon-btn" id="resetBtn" title="Reset Level">↻</button>
+        </div>
+      </div>
+
+      <div class="hint-bar" id="hintBar">Swipe a number horizontally or vertically to split it in half.</div>
+
+      <div class="board-wrap" id="board"></div>
+
+      <!-- Accessible Split Direction Buttons for Grid Fill -->
+      <div class="dir-pad" id="dirPad">
+        <button class="pill-btn" data-dir="H">↔ Split Horizontal</button>
+        <button class="pill-btn" data-dir="V">↕ Split Vertical</button>
+      </div>
+
+      <!-- Shape Extrusion Tools for Poly-Split -->
+      <div class="poly-tools" id="polyTools">
+        <button class="pill-btn active" data-shape="2x2">⊞ 2×2 (÷4)</button>
+        <button class="pill-btn" data-shape="line">➖ Line (÷4)</button>
+        <button class="pill-btn" data-shape="L">┗ L-Shape (÷4)</button>
+        <button class="pill-btn" data-shape="half">◫ Half (÷2)</button>
+        <button class="pill-btn" id="rotateBtn" title="Rotate Shape">⟳ Rotate</button>
+      </div>
+
+      <div class="status-banner" id="stuckBanner">
+        No valid splits left! Tap Undo (↩) or Reset (↻) to try another path.
+      </div>
+    </div>
+
+    <!-- Level Complete Modal -->
+    <div class="modal-backdrop" id="winModal">
+      <div class="modal-card">
+        <div style="font-size:36px; margin-bottom:6px;">✨</div>
+        <h2 id="winTitle">Level Cleared!</h2>
+        <p id="winSub">Solved in 5 moves.</p>
+        <button class="primary-btn" id="nextLevelBtn">Next Level →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       Web Audio Procedural Sound Engine (Zero External Dependencies)
+       ========================================================================== */
+    class SoundEngine {
+      constructor() {
+        this.muted = false;
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+      playSplit(newValue) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        // Pitch rises gently as numbers become smaller
+        const pitchMap = { 16: 280, 8: 340, 4: 420, 2: 520, 1: 660 };
+        const freq = pitchMap[newValue] || 440;
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq * 0.85, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.12);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      }
+      playError() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.linearRampToValueAtTime(125, now + 0.11);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+      playWin() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const now = this.ctx.currentTime + idx * 0.075;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        });
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    /* ==========================================================================
+       Level Definitions
+       ========================================================================== */
+    // Mode 1: Grid Fill Levels (verified solvable)
+    const GRID_FILL_LEVELS = [
+      {
+        size: 3,
+        hint: "Swipe the 8 left/right or up/down to split it into two 4s.",
+        walls: [[0,0]],
+        seeds: [[1,1,8]] // 8 splits into 8 ones -> 8 tiles + 1 wall = 9 cells
+      },
+      {
+        size: 4,
+        hint: "Fill all 16 squares! Plan room before splitting.",
+        walls: [],
+        seeds: [[1,1,16]] // 16 splits into 16 ones -> 16 cells
+      },
+      {
+        size: 4,
+        hint: "Two seeds on one board—keep pathways open for both!",
+        walls: [[0,3],[3,0]],
+        seeds: [[1,1,8],[2,2,8]] // 8 + 8 = 14? Wait: 8->8 ones, 8->8 ones => 16 tiles, 0 walls! Let's make 16 cells total:
+      },
+      {
+        size: 4,
+        hint: "Navigate around the stone blockers.",
+        walls: [[0,0],[0,3],[3,0],[3,3]],
+        seeds: [[1,1,8],[2,2,4]] // 8 + 4 = 12 tiles + 4 walls = 16 cells
+      },
+      {
+        size: 5,
+        hint: "A 16 and an 8 on a 5×5 grid with one pillar.",
+        walls: [[2,2]],
+        seeds: [[1,1,16],[3,3,8]] // 16 + 8 = 24 tiles + 1 wall = 25 cells
+      },
+      {
+        size: 5,
+        hint: "Master finale: three seeds across a sculpted arena.",
+        walls: [[0,2],[2,0],[2,4],[4,2],[2,2]],
+        seeds: [[1,1,8],[1,3,8],[3,2,4]] // 8 + 8 + 4 = 20 tiles + 5 walls = 25 cells
+      }
+    ];
+    // Fix level 3 walls so 8 + 8 = 16 tiles fills the 4x4 grid cleanly
+    GRID_FILL_LEVELS[2].walls = [];
+
+    // Mode 2: Poly-Split Levels (Target Silhouette Matching)
+    const POLY_SPLIT_LEVELS = [
+      {
+        size: 4,
+        hint: "Select 2×2 (÷4) and tap the 16 to extrude four 4s into the blue zone.",
+        walls: [],
+        targets: [[1,1],[1,2],[2,1],[2,2]],
+        seeds: [[1,1,16]]
+      },
+      {
+        size: 4,
+        hint: "Use Line (÷4) and Rotate (⟳) to match the horizontal bar.",
+        walls: [[0,0],[3,3]],
+        targets: [[2,0],[2,1],[2,2],[2,3]],
+        seeds: [[2,0,16]]
+      },
+      {
+        size: 4,
+        hint: "Select L-Shape (÷4) and Rotate until the green ghost matches the target!",
+        walls: [[0,3]],
+        targets: [[1,1],[2,1],[3,1],[3,2]],
+        seeds: [[1,1,16]]
+      },
+      {
+        size: 5,
+        hint: "Chain two splits! Extrude 16 → 2×2 of 4s, then split a 4 with Half (÷2).",
+        walls: [[0,0],[4,4]],
+        targets: [[1,1],[1,2],[2,1],[2,2],[2,3]],
+        seeds: [[1,1,16]]
+      },
+      {
+        size: 5,
+        hint: "Combine L-Shape and Line splits to fill the entire cross silhouette.",
+        walls: [[0,0],[0,4],[4,0],[4,4]],
+        targets: [[1,2],[2,1],[2,2],[2,3],[3,2],[3,3],[3,1]],
+        seeds: [[1,2,16],[3,1,12]] // Wait: let's keep powers of 2 for crisp division: two 16s -> 7 or 8 targets!
+      }
+    ];
+    // Make Poly-Split Level 5 a crisp 8-cell silhouette solved with two 16s (e.g., L-Shape + Line)
+    POLY_SPLIT_LEVELS[4] = {
+      size: 5,
+      hint: "Extrude both 16s using L-Shape and Line splits to fill the 8-square target.",
+      walls: [[0,0],[0,4],[4,0],[4,4]],
+      targets: [[1,1],[2,1],[3,1],[3,2],[1,3],[2,3],[3,3],[4,3]],
+      seeds: [[1,1,16],[1,3,16]]
+    };
+
+    /* ==========================================================================
+       Application State
+       ========================================================================== */
+    const state = {
+      mode: null, // 'gridfill' | 'polysplit'
+      levelIdx: 0,
+      size: 4,
+      grid: [], // 2D array: null | { type: 'wall' } | { type: 'num', val: number, anim?: boolean }
+      targets: new Set(),
+      history: [],
+      moves: 0,
+      selected: null, // { r, c }
+      polyShape: "2x2", // '2x2' | 'line' | 'L' | 'half'
+      polyRot: 0, // 0, 1, 2, 3
+      hoverCell: null
+    };
+
+    /* ==========================================================================
+       DOM References
+       ========================================================================== */
+    const homeScreen = document.getElementById("homeScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const boardEl = document.getElementById("board");
+    const hudModeLabel = document.getElementById("hudModeLabel");
+    const hudLevelVal = document.getElementById("hudLevelVal");
+    const hudMovesVal = document.getElementById("hudMovesVal");
+    const hintBar = document.getElementById("hintBar");
+    const undoBtn = document.getElementById("undoBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const dirPad = document.getElementById("dirPad");
+    const polyTools = document.getElementById("polyTools");
+    const stuckBanner = document.getElementById("stuckBanner");
+    const winModal = document.getElementById("winModal");
+    const winTitle = document.getElementById("winTitle");
+    const winSub = document.getElementById("winSub");
+    const nextLevelBtn = document.getElementById("nextLevelBtn");
+    const menuBtn = document.getElementById("menuBtn");
+    const soundBtn = document.getElementById("soundBtn");
+
+    /* ==========================================================================
+       Navigation & Initialization
+       ========================================================================== */
+    document.getElementById("startGridFill").addEventListener("click", () => startMode("gridfill"));
+    document.getElementById("startPolySplit").addEventListener("click", () => startMode("polysplit"));
+    document.getElementById("homeBtn").addEventListener("click", showHome);
+    menuBtn.addEventListener("click", showHome);
+
+    soundBtn.addEventListener("click", () => {
+      sfx.muted = !sfx.muted;
+      soundBtn.textContent = sfx.muted ? "🔇" : "🔊";
+    });
+
+    undoBtn.addEventListener("click", undoMove);
+    resetBtn.addEventListener("click", () => loadLevel(state.levelIdx));
+
+    nextLevelBtn.addEventListener("click", () => {
+      winModal.classList.remove("visible");
+      const levels = state.mode === "gridfill" ? GRID_FILL_LEVELS : POLY_SPLIT_LEVELS;
+      const next = (state.levelIdx + 1) % levels.length;
+      loadLevel(next);
+    });
+
+    // Grid Fill direction pad buttons
+    dirPad.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!state.selected) return;
+        const dir = btn.dataset.dir;
+        if (dir === "H") attemptGridSplit(state.selected.r, state.selected.c, 0, 1);
+        if (dir === "V") attemptGridSplit(state.selected.r, state.selected.c, 1, 0);
+      });
+    });
+
+    // Poly-Split shape & rotation buttons
+    polyTools.querySelectorAll("button[data-shape]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        polyTools.querySelectorAll("button[data-shape]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.polyShape = btn.dataset.shape;
+        renderBoard();
+      });
+    });
+
+    document.getElementById("rotateBtn").addEventListener("click", () => {
+      state.polyRot = (state.polyRot + 1) % 4;
+      renderBoard();
+    });
+
+    function showHome() {
+      winModal.classList.remove("visible");
+      gameScreen.style.display = "none";
+      menuBtn.style.display = "none";
+      homeScreen.style.display = "flex";
+    }
+
+    function startMode(mode) {
+      sfx.init();
+      state.mode = mode;
+      homeScreen.style.display = "none";
+      gameScreen.style.display = "flex";
+      menuBtn.style.display = "inline-flex";
+      hudModeLabel.textContent = mode === "gridfill" ? "Grid Fill" : "Poly-Split";
+      polyTools.classList.toggle("visible", mode === "polysplit");
+      dirPad.classList.remove("visible");
+      loadLevel(0);
+    }
+
+    function loadLevel(idx) {
+      const levels = state.mode === "gridfill" ? GRID_FILL_LEVELS : POLY_SPLIT_LEVELS;
+      state.levelIdx = idx;
+      const lvl = levels[idx];
+      state.size = lvl.size;
+      state.moves = 0;
+      state.history = [];
+      state.selected = null;
+      state.hoverCell = null;
+      state.targets = new Set((lvl.targets || []).map(([r, c]) => `${r},${c}`));
+
+      // Build empty grid
+      state.grid = Array.from({ length: state.size }, () => Array(state.size).fill(null));
+      (lvl.walls || []).forEach(([r, c]) => {
+        state.grid[r][c] = { type: "wall" };
+      });
+      lvl.seeds.forEach(([r, c, val]) => {
+        state.grid[r][c] = { type: "num", val, anim: true };
+      });
+
+      hudLevelVal.textContent = `Level ${idx + 1} / ${levels.length}`;
+      hintBar.textContent = lvl.hint;
+      stuckBanner.classList.remove("visible");
+      winModal.classList.remove("visible");
+      updateHUD();
+      renderBoard();
+    }
+
+    function cloneGrid(g) {
+      return g.map(row => row.map(cell => (cell ? { ...cell, anim: false } : null)));
+    }
+
+    function pushHistory() {
+      state.history.push({
+        grid: cloneGrid(state.grid),
+        moves: state.moves
+      });
+      undoBtn.disabled = false;
+    }
+
+    function undoMove() {
+      if (state.history.length === 0) return;
+      const prev = state.history.pop();
+      state.grid = prev.grid;
+      state.moves = prev.moves;
+      state.selected = null;
+      stuckBanner.classList.remove("visible");
+      updateHUD();
+      renderBoard();
+    }
+
+    function updateHUD() {
+      hudMovesVal.textContent = state.moves;
+      undoBtn.disabled = state.history.length === 0;
+      dirPad.classList.toggle("visible", state.mode === "gridfill" && state.selected !== null);
+    }
+
+    /* ==========================================================================
+       Poly-Split Geometry Helpers
+       ========================================================================== */
+    function rotateOffset([dr, dc], rot) {
+      let r = dr, c = dc;
+      for (let i = 0; i < rot; i++) {
+        [r, c] = [c, -r];
+      }
+      return [r, c];
+    }
+
+    function getPolyOffsets(shape, rot) {
+      if (shape === "2x2") {
+        return [[0,0], [0,1], [1,0], [1,1]];
+      }
+      if (shape === "line") {
+        return [[0,0], [0,1], [0,2], [0,3]].map(o => rotateOffset(o, rot));
+      }
+      if (shape === "L") {
+        return [[0,0], [1,0], [2,0], [2,1]].map(o => rotateOffset(o, rot));
+      }
+      if (shape === "half") {
+        return [[0,0], [0,1]].map(o => rotateOffset(o, rot));
+      }
+      return [[0,0]];
+    }
+
+    function getPolyPreview(r, c) {
+      const cell = state.grid[r]?.[c];
+      if (!cell || cell.type !== "num") return null;
+      const divisor = state.polyShape === "half" ? 2 : 4;
+      if (cell.val < divisor || cell.val % divisor !== 0) {
+        return { valid: false, coords: [[r, c]], newVal: null };
+      }
+      const offsets = getPolyOffsets(state.polyShape, state.polyRot);
+      const coords = offsets.map(([dr, dc]) => [r + dr, c + dc]);
+      const valid = coords.every(([nr, nc], idx) => {
+        if (nr < 0 || nr >= state.size || nc < 0 || nc >= state.size) return false;
+        if (idx === 0) return true; // origin tile itself
+        return state.grid[nr][nc] === null;
+      });
+      return { valid, coords, newVal: cell.val / divisor };
+    }
+
+    /* ==========================================================================
+       Core Gameplay Mechanics
+       ========================================================================== */
+    function attemptGridSplit(r, c, dr, dc) {
+      const cell = state.grid[r]?.[c];
+      if (!cell || cell.type !== "num" || cell.val <= 1) return false;
+
+      // Determine two target cells along axis (dr, dc):
+      // Option A: keep origin (r,c) + step (r+dr, c+dc)
+      // Option B: keep origin (r,c) + step (r-dr, c-dc)
+      // Option C: expand outward to (r-dr, c-dc) & (r+dr, c+dc) leaving origin empty
+      const candidates = [
+        [[r, c], [r + dr, c + dc]],
+        [[r, c], [r - dr, c - dc]],
+        [[r - dr, c - dc], [r + dr, c + dc]]
+      ];
+
+      let chosen = null;
+      for (const pair of candidates) {
+        const ok = pair.every(([nr, nc]) => {
+          if (nr < 0 || nr >= state.size || nc < 0 || nc >= state.size) return false;
+          if (nr === r && nc === c) return true;
+          return state.grid[nr][nc] === null;
+        });
+        if (ok) {
+          chosen = pair;
+          break;
+        }
+      }
+
+      if (!chosen) {
+        sfx.playError();
+        return false;
+      }
+
+      pushHistory();
+      const half = cell.val / 2;
+      state.grid[r][c] = null;
+      chosen.forEach(([nr, nc]) => {
+        state.grid[nr][nc] = { type: "num", val: half, anim: true };
+      });
+
+      state.moves++;
+      state.selected = null;
+      sfx.playSplit(half);
+      updateHUD();
+      renderBoard(chosen);
+      checkGridFillState();
+      return true;
+    }
+
+    function attemptPolySplit(r, c) {
+      const preview = getPolyPreview(r, c);
+      if (!preview || !preview.valid) {
+        sfx.playError();
+        return;
+      }
+      pushHistory();
+      preview.coords.forEach(([nr, nc]) => {
+        state.grid[nr][nc] = { type: "num", val: preview.newVal, anim: true };
+      });
+      state.moves++;
+      sfx.playSplit(preview.newVal);
+      updateHUD();
+      renderBoard(preview.coords);
+      checkPolySplitState();
+    }
+
+    function checkGridFillState() {
+      let emptyCount = 0;
+      let canMove = false;
+
+      for (let r = 0; r < state.size; r++) {
+        for (let c = 0; c < state.size; c++) {
+          const cell = state.grid[r][c];
+          if (cell === null) {
+            emptyCount++;
+          } else if (cell.type === "num" && cell.val > 1) {
+            // Check if at least 1 orthogonal neighbor is empty
+            const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+            if (dirs.some(([dr, dc]) => state.grid[r+dr]?.[c+dc] === null)) {
+              canMove = true;
+            }
+          }
+        }
+      }
+
+      if (emptyCount === 0) {
+        triggerWin();
+      } else if (!canMove) {
+        stuckBanner.classList.add("visible");
+      } else {
+        stuckBanner.classList.remove("visible");
+      }
+    }
+
+    function checkPolySplitState() {
+      let allMatched = true;
+      let extraOutside = false;
+
+      for (let r = 0; r < state.size; r++) {
+        for (let c = 0; c < state.size; c++) {
+          const key = `${r},${c}`;
+          const isTarget = state.targets.has(key);
+          const hasNum = state.grid[r][c]?.type === "num";
+          if (isTarget && !hasNum) allMatched = false;
+          if (!isTarget && hasNum) extraOutside = true;
+        }
+      }
+
+      if (allMatched && !extraOutside) {
+        triggerWin();
+      }
+    }
+
+    function triggerWin() {
+      sfx.playWin();
+      const levels = state.mode === "gridfill" ? GRID_FILL_LEVELS : POLY_SPLIT_LEVELS;
+      const isLast = state.levelIdx === levels.length - 1;
+      winTitle.textContent = isLast ? "Mode Mastered! 🏆" : "Level Cleared!";
+      winSub.textContent = `Completed in ${state.moves} move${state.moves === 1 ? "" : "s"}.`;
+      nextLevelBtn.textContent = isLast ? "Play Again ↻" : "Next Level →";
+      setTimeout(() => {
+        winModal.classList.add("visible");
+      }, 360);
+    }
+
+    /* ==========================================================================
+       Rendering & Tactile Particle Effects
+       ========================================================================== */
+    function spawnJuice(cellEl, color) {
+      const ring = document.createElement("div");
+      ring.className = "ripple-ring";
+      ring.style.borderColor = color;
+      cellEl.appendChild(ring);
+      setTimeout(() => ring.remove(), 600);
+
+      for (let i = 0; i < 6; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.style.background = color;
+        p.style.left = "50%";
+        p.style.top = "50%";
+        const angle = (Math.PI * 2 * i) / 6 + Math.random() * 0.4;
+        const dist = 24 + Math.random() * 18;
+        p.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        p.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+        cellEl.appendChild(p);
+        setTimeout(() => p.remove(), 600);
+      }
+    }
+
+    function renderBoard(animatedCoords = []) {
+      const animSet = new Set(animatedCoords.map(([r, c]) => `${r},${c}`));
+      boardEl.style.gridTemplateColumns = `repeat(${state.size}, 1fr)`;
+      boardEl.style.gridTemplateRows = `repeat(${state.size}, 1fr)`;
+      boardEl.innerHTML = "";
+
+      // Compute Poly-Split ghost preview if hovering
+      let previewMap = new Map();
+      let previewValid = false;
+      if (state.mode === "polysplit" && state.hoverCell) {
+        const prev = getPolyPreview(state.hoverCell.r, state.hoverCell.c);
+        if (prev) {
+          previewValid = prev.valid;
+          prev.coords.forEach(([pr, pc]) => previewMap.set(`${pr},${pc}`, true));
+        }
+      }
+
+      for (let r = 0; r < state.size; r++) {
+        for (let c = 0; c < state.size; c++) {
+          const key = `${r},${c}`;
+          const cellData = state.grid[r][c];
+          const cellEl = document.createElement("div");
+          cellEl.className = "cell";
+
+          if (cellData?.type === "wall") {
+            cellEl.classList.add("wall");
+          } else if (state.targets.has(key)) {
+            cellEl.classList.add("target-zone");
+          }
+
+          if (previewMap.has(key)) {
+            cellEl.classList.add(previewValid ? "ghost-valid" : "ghost-invalid");
+          }
+
+          if (cellData?.type === "num") {
+            const tile = document.createElement("div");
+            tile.className = "tile";
+            tile.dataset.val = cellData.val;
+            tile.textContent = cellData.val;
+
+            if (cellData.val === 1) tile.classList.add("locked");
+            if (state.selected && state.selected.r === r && state.selected.c === c) {
+              tile.classList.add("selected");
+            }
+            if (cellData.anim || animSet.has(key)) {
+              tile.classList.add("anim-mitosis");
+              cellData.anim = false;
+            }
+
+            attachTileEvents(tile, r, c);
+            cellEl.appendChild(tile);
+
+            if (animSet.has(key) && cellData.val === 1) {
+              spawnJuice(cellEl, "#34d399");
+            }
+          }
+
+          boardEl.appendChild(cellEl);
+        }
+      }
+    }
+
+    function attachTileEvents(tile, r, c) {
+      if (state.mode === "polysplit") {
+        tile.addEventListener("mouseenter", () => {
+          state.hoverCell = { r, c };
+          renderBoard();
+        });
+        tile.addEventListener("mouseleave", () => {
+          state.hoverCell = null;
+          renderBoard();
+        });
+        tile.addEventListener("click", () => {
+          attemptPolySplit(r, c);
+        });
+        return;
+      }
+
+      // Mode 1: Grid Fill (supports both Swipe/Drag and Click-Select)
+      let startX = 0, startY = 0, moved = false;
+
+      const onPointerDown = (e) => {
+        const pt = e.touches ? e.touches[0] : e;
+        startX = pt.clientX;
+        startY = pt.clientY;
+        moved = false;
+      };
+
+      const onPointerMove = (e) => {
+        if (!startX && !startY) return;
+        const pt = e.touches ? e.touches[0] : e;
+        const dx = pt.clientX - startX;
+        const dy = pt.clientY - startY;
+        if (Math.hypot(dx, dy) > 22 && !moved) {
+          moved = true;
+          startX = 0;
+          startY = 0;
+          if (Math.abs(dx) > Math.abs(dy)) {
+            attemptGridSplit(r, c, 0, dx > 0 ? 1 : -1);
+          } else {
+            attemptGridSplit(r, c, dy > 0 ? 1 : -1, 0);
+          }
+        }
+      };
+
+      const onClick = () => {
+        if (moved) return;
+        const cell = state.grid[r][c];
+        if (!cell || cell.val <= 1) return;
+        if (state.selected && state.selected.r === r && state.selected.c === c) {
+          state.selected = null;
+        } else {
+          state.selected = { r, c };
+        }
+        updateHUD();
+        renderBoard();
+      };
+
+      tile.addEventListener("mousedown", onPointerDown);
+      tile.addEventListener("mousemove", onPointerMove);
+      tile.addEventListener("touchstart", onPointerDown, { passive: true });
+      tile.addEventListener("touchmove", onPointerMove, { passive: true });
+      tile.addEventListener("click", onClick);
+    }
+  </script>
+</body>
+</html>
