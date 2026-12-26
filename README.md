@@ -1,4 +1,4 @@
-# ÷2 DigiPlay 🎮
+# DigiPlay 🎮
 
 **DigiPlay** is a tactile, kinetic number-puzzle web game where numbers behave like physical blocks that split, extrude, and pop with spring physics and procedural Web Audio sound effects.
 
